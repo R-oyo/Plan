@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plan Ramiro</title>
+<meta name="theme-color" content="#0E1512">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Plan">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0E1512;
+  --surface:#17211C;
+  --surface2:#1E2A24;
+  --chalk:#EDEAE0;
+  --dim:#8FA096;
+  --line:#2A3830;
+  --gym:#E2A32B;
+  --match:#E24B3A;
+  --club:#6B8F7A;
+  --rest:#4E635A;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --display:"Oswald","Haettenschweiler","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--ink);color:var(--chalk);
+  font-family:var(--body);font-size:15px;line-height:1.45;
+  padding-bottom:calc(86px + var(--safe-b));
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+button{border:none;background:none;cursor:pointer}
+
+/* ---- chrome ---- */
+.top{
+  position:sticky;top:0;z-index:20;background:var(--ink);
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 10px;
+  border-bottom:1px solid var(--line);
+}
+.eyebrow{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dim);
+}
+.top h1{
+  font-family:var(--display);font-weight:600;font-size:27px;
+  letter-spacing:.01em;margin:1px 0 0;text-transform:uppercase;
+}
+.band{
+  display:flex;align-items:baseline;gap:9px;margin-top:9px;
+  padding:7px 11px;border-radius:3px;background:var(--surface2);
+  border-left:4px solid var(--rest);
+}
+.band .code{font-family:var(--display);font-size:19px;font-weight:600;letter-spacing:.03em}
+.band .what{font-size:13px;color:var(--dim);line-height:1.25}
+.band.is-gym{border-left-color:var(--gym)} .band.is-gym .code{color:var(--gym)}
+.band.is-match{border-left-color:var(--match)} .band.is-match .code{color:var(--match)}
+.band.is-club{border-left-color:var(--club)} .band.is-club .code{color:var(--club)}
+
+.wrap{padding:16px 16px 28px;max-width:640px;margin:0 auto}
+.hide{display:none !important}
+
+h2.sec{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--dim);margin:26px 0 9px;font-weight:600;
+  display:flex;align-items:center;gap:10px;
+}
+h2.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+h2.sec:first-child{margin-top:4px}
+
+.card{background:var(--surface);border-radius:5px;margin-bottom:9px;overflow:hidden}
+.card-pad{padding:13px 14px}
+
+/* ---- comidas ---- */
+.meal{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:flex-start}
+.meal:last-child{border-bottom:none}
+.tick{
+  flex:0 0 26px;height:26px;margin-top:1px;border-radius:50%;
+  border:1.5px solid var(--line);background:transparent;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;color:transparent;transition:.14s;
+}
+.tick.on{background:var(--club);border-color:var(--club);color:var(--ink)}
+.meal-b{flex:1;min-width:0;text-align:left;padding:0;display:block}
+.meal-k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);display:block}
+.meal-t{font-size:14.5px;line-height:1.35;margin-top:2px;display:block}
+.dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gym);vertical-align:middle;margin-left:3px}
+.chev{font-family:var(--display);font-size:17px;color:var(--rest);line-height:1;padding-top:5px;transition:.18s}
+.meal-b[aria-expanded="true"] ~ .chev{transform:rotate(45deg);color:var(--gym)}
+.meal.done .meal-t,.meal.done .mealtext{color:var(--rest);text-decoration:line-through;text-decoration-color:var(--rest)}
+.meal.done .mealcode{color:var(--rest);opacity:.75}
+.mealcode{
+  font-family:var(--display);font-weight:600;font-size:15px;color:var(--gym);
+  letter-spacing:.05em;border-bottom:1px dashed var(--line);
+}
+.mealtext{font-size:14.5px;line-height:1.35;text-align:left;padding:0;border-bottom:1px dashed var(--line)}
+.expand{padding:0 14px 13px 52px;font-size:13px;color:var(--dim);line-height:1.45;margin-top:-5px;border-bottom:1px solid var(--line)}
+.expand:last-child{border-bottom:none}
+.swap{
+  display:block;width:100%;margin-top:7px;background:var(--surface2);
+  border:1px solid var(--line);border-radius:4px;padding:7px 9px;
+  font-size:13px;color:var(--chalk);
+}
+.swap::placeholder{color:var(--rest)}
+
+/* ---- entrenamiento ---- */
+.ex{border-bottom:1px solid var(--line)}
+.ex:last-child{border-bottom:none}
+.ex-h{display:flex;align-items:baseline;gap:10px;padding:12px 14px 8px}
+.ex-n{flex:1;font-size:14.5px;font-weight:500;line-height:1.3}
+.ex-p{font-family:var(--mono);font-size:12px;color:var(--dim);white-space:nowrap}
+.ex-r{display:flex;align-items:center;gap:10px;padding:0 14px 12px}
+.step{display:flex;align-items:center;background:var(--surface2);border-radius:4px;overflow:hidden}
+.step button{
+  width:36px;height:38px;font-family:var(--display);font-size:20px;
+  color:var(--dim);line-height:1;
+}
+.step button:active{background:var(--line);color:var(--chalk)}
+.step .val{
+  font-family:var(--display);font-weight:600;font-size:19px;
+  min-width:58px;text-align:center;letter-spacing:.02em;
+}
+.step .unit{font-family:var(--mono);font-size:10px;color:var(--dim);padding-right:9px}
+.caps{display:flex;gap:6px;flex:1;justify-content:flex-end}
+.cap{
+  width:34px;height:38px;border-radius:4px;border:1.5px solid var(--line);
+  font-family:var(--display);font-size:15px;font-weight:600;color:var(--rest);
+  transition:.14s;
+}
+.cap.on{background:var(--gym);border-color:var(--gym);color:var(--ink)}
+.last{padding:0 14px 11px;font-family:var(--mono);font-size:11px;color:var(--rest)}
+.notes{padding:0 14px 12px;font-size:12.5px;color:var(--dim);line-height:1.4}
+
+/* ---- barras ---- */
+.pips{display:flex;gap:5px;flex-wrap:wrap;padding:2px 0 4px}
+.pip{
+  flex:1;min-width:18px;height:30px;border-radius:3px;
+  border:1.5px solid var(--line);background:transparent;transition:.12s;
+}
+.pip.on{background:var(--club);border-color:var(--club)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row + .row{margin-top:11px}
+.lbl{font-size:14px}
+.sublbl{font-size:12px;color:var(--dim);margin-top:1px}
+.big{font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:.02em}
+.supps{display:flex;gap:8px;margin-top:4px}
+.supp{
+  flex:1;padding:11px 6px;border-radius:4px;border:1.5px solid var(--line);
+  font-size:12.5px;line-height:1.2;color:var(--dim);text-align:center;transition:.14s;
+}
+.supp.on{border-color:var(--club);background:rgba(107,143,122,.16);color:var(--chalk)}
+.supp small{display:block;font-family:var(--mono);font-size:9.5px;margin-top:3px;opacity:.7}
+
+/* ---- listas / plan ---- */
+.acc{width:100%;text-align:left;padding:13px 14px;display:flex;align-items:center;gap:10px}
+.acc-t{flex:1;font-size:14.5px;font-weight:500}
+.acc-i{font-family:var(--display);font-size:17px;color:var(--dim);transition:.18s}
+.acc[aria-expanded="true"] .acc-i{transform:rotate(45deg);color:var(--gym)}
+.acc-body{padding:0 14px 14px;font-size:13.5px;color:var(--dim);line-height:1.5}
+.acc-body strong{color:var(--chalk);font-weight:600}
+.acc-body table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+.acc-body td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.acc-body td:last-child{text-align:right;font-family:var(--mono);color:var(--chalk);white-space:nowrap;padding-left:10px}
+.buy{display:flex;gap:11px;padding:10px 14px;border-bottom:1px solid var(--line);align-items:center}
+.buy:last-child{border-bottom:none}
+.buy .n{flex:1;font-size:14px}
+.buy .q{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.buy.on .n{color:var(--rest);text-decoration:line-through}
+.mini{
+  display:inline-block;padding:8px 13px;border:1px solid var(--line);border-radius:4px;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);
+}
+.mini:active{background:var(--surface2)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* ---- historial ---- */
+.hist{padding:12px 14px;border-bottom:1px solid var(--line)}
+.hist:last-child{border-bottom:none}
+.hist-n{font-size:14px;font-weight:500;margin-bottom:7px}
+.spark{display:flex;align-items:flex-end;gap:5px;height:44px}
+.bar{flex:0 0 30px;background:var(--surface2);border-radius:2px 2px 0 0;min-height:3px}
+.bar.best{background:var(--gym)}
+.spark-x{display:flex;gap:5px;margin-top:4px}
+.spark-x span{flex:0 0 30px;text-align:center;font-family:var(--mono);font-size:9px;color:var(--rest)}
+.kv{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--dim);margin-top:6px}
+.empty{padding:26px 16px;text-align:center;color:var(--dim);font-size:13.5px;line-height:1.5}
+
+/* ---- nav ---- */
+nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:30;
+  display:flex;background:rgba(14,21,18,.94);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);padding-bottom:var(--safe-b);
+}
+nav button{
+  flex:1;padding:9px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--rest);
+}
+nav button .g{font-family:var(--display);font-size:17px;font-weight:600;line-height:1}
+nav button.on{color:var(--chalk)}
+nav button.on .g{color:var(--gym)}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+:focus-visible{outline:2px solid var(--gym);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="eyebrow" id="topDate">—</div>
+  <h1 id="topTitle">Hoy</h1>
+  <div class="band" id="band">
+    <span class="code" id="bandCode">—</span>
+    <span class="what" id="bandWhat"></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="v-hoy"></section>
+  <section id="v-entreno" class="hide"></section>
+  <section id="v-registro" class="hide"></section>
+  <section id="v-plan" class="hide"></section>
+</main>
+
+<nav>
+  <button data-v="hoy" class="on"><span class="g">◉</span>Hoy</button>
+  <button data-v="entreno"><span class="g">▲</span>Entreno</button>
+  <button data-v="registro"><span class="g">▤</span>Registro</button>
+  <button data-v="plan"><span class="g">☰</span>Plan</button>
+</nav>
+
+<script>
+/* =========================================================
+   DATOS DEL PLAN
+   ========================================================= */
+
+const MEALS = {
+  D1:"3 rebanadas de pan integral o masa madre + 3 huevos (o 3 cdas de ricota + 2 huevos). Podés untar con mermelada o queso descremado.",
+  D2:"3 rebanadas de pan + 2 huevos revueltos + 1 feta de jamón natural + 20 g de port salut light + tomate + ¼ de palta. Máximo 2 veces por semana.",
+  D3:"Smoothie: 200 ml de yogur o leche + 2 cdas de leche en polvo + 1 fruta + 3 cdas de avena + 1 cda de miel, y 1 rebanada de pan con 2 huevos.",
+  D4:"200 ml de yogur + 1 taza de cereales sin azúcar + 2 cdas de avena + 1 puñado de soja texturizada (15 g).",
+  D5:"200 ml de yogur + 9 cdas de granola + 1 fruta + 1 puñado de soja texturizada (15 g).",
+  D6:"Omelette de 2 huevos + 1 clara + tomate + 2 cdas de ricota o 20 g de port salut light, con 3 rebanadas de pan.",
+  D7:"Pancakes: 90 g de avena + polvo de hornear + chorrito de leche + 2 huevos, a fuego mínimo. Topping: yogur y fruta, queso untable y mermelada, o mantequilla de maní.",
+  D8:"Sándwich de pan bruschetta: pollo y tomate / atún, queso untable y tomate / jamón, port salut, lechuga, tomate y huevo / milanesa, palta, queso y tomate. Más 1 fruta con miel o mantequilla de maní."
+};
+
+const SHORT = {
+  D1:"Pan con huevos",
+  D2:"Pan con huevos, jamón y palta",
+  D3:"Smoothie con pan y huevos",
+  D4:"Yogur con cereales y avena",
+  D5:"Yogur con granola y fruta",
+  D6:"Omelette con ricota y pan",
+  D7:"Pancakes de avena",
+  D8:"Sándwich de bruschetta y fruta"
+};
+
+const DAYNAMES = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+
+const WEEKS = [
+ [ {t:"gym",d:"D1",a:"Pollo al horno + arroz + ensalada mixta",m:"D5",c:"Merluza al horno + boniato + brócoli"},
+   {t:"club",d:"D7",a:"Guiso de lentejas con verduras + huevo duro",m:"D8",c:"Tortilla de papa y espinaca + ensalada"},
+   {t:"gym",d:"D3",a:"Bife a la plancha + puré de papa + ensalada",m:"D1",c:"Wok de fideos con pollo y verduras"},
+   {t:"club",d:"D6",a:"Ensalada de garbanzos, atún y huevo + pan",m:"D4",c:"Milanesas de pollo + arroz con choclo"},
+   {t:"gym",d:"D5",a:"Cerdo salteado con quinoa y morrones",m:"D2",c:"Polenta con salsa de carne + ensalada"},
+   {t:"match",d:"D7",a:"Batido + fruta, después arroz con pollo y verduras",m:"D8",c:"Revuelto de huevos con papas y zucchini"},
+   {t:"rest",d:"D3",a:"Carne a la parrilla + papa al horno + ensalada",m:"D1",c:"Tortilla de zapallitos con ricota + ensalada"} ],
+ [ {t:"gym",d:"D5",a:"Pollo al curry + arroz + zanahoria y arvejas",m:"D1",c:"Merluza + puré de calabaza + ensalada"},
+   {t:"club",d:"D6",a:"Fideos integrales con salsa y carne picada",m:"D4",c:"Ensalada tibia de lentejas, huevo y verduras"},
+   {t:"gym",d:"D3",a:"Milanesa de carne al horno + batata + ensalada",m:"D8",c:"Pollo salteado con quinoa y brócoli"},
+   {t:"club",d:"D1",a:"Tarta de atún, cebolla y huevo + ensalada",m:"D5",c:"Cerdo al horno + papas rústicas + repollo"},
+   {t:"gym",d:"D7",a:"Wok de trigo burgol con pollo y verduras",m:"D2",c:"Tortilla de papa + tomate relleno de ricota"},
+   {t:"match",d:"D7",a:"Batido + fruta, después fideos con pollo",m:"D8",c:"Merluza al horno + puré mixto + ensalada"},
+   {t:"rest",d:"D6",a:"Asado + papa al horno + ensalada",m:"D1",c:"Sopa de verduras + revuelto con queso"} ],
+ [ {t:"gym",d:"D4",a:"Pollo grillado + couscous con vegetales",m:"D3",c:"Guiso de porotos con carne + ensalada"},
+   {t:"club",d:"D1",a:"Merluza o salmón al horno + arroz con choclo",m:"D5",c:"Omelette con espinaca + papas al horno"},
+   {t:"gym",d:"D7",a:"Carne al horno con papas y cebolla + ensalada",m:"D8",c:"Garbanzos salteados con huevo + pan"},
+   {t:"club",d:"D6",a:"Fideos con atún, tomate y aceitunas",m:"D4",c:"Pollo a la mostaza + puré de boniato"},
+   {t:"gym",d:"D3",a:"Milanesas de pollo al horno + arroz primavera",m:"D2",c:"Polenta con verduras + huevos poché"},
+   {t:"match",d:"D7",a:"Batido + fruta, después arroz con carne y verduras",m:"D8",c:"Tortilla de papa y zanahoria + ensalada"},
+   {t:"rest",d:"D3",a:"Parrilla o carne al horno + batata + ensalada",m:"D1",c:"Tarta de ricota y espinaca + tomate"} ],
+ [ {t:"gym",d:"D5",a:"Pollo al horno + boniato + brócoli al vapor",m:"D6",c:"Ensalada de quinoa, atún, tomate y palta"},
+   {t:"club",d:"D1",a:"Lentejas guisadas con calabaza + huevo",m:"D4",c:"Cerdo + fideos al oliva + ensalada"},
+   {t:"gym",d:"D3",a:"Merluza rebozada al horno + papas + zanahoria",m:"D8",c:"Wok de arroz con pollo y verduras"},
+   {t:"club",d:"D7",a:"Pastel de papa con carne picada + ensalada",m:"D5",c:"Revuelto con ricota, tomate y pan"},
+   {t:"gym",d:"D5",a:"Pollo salteado con trigo burgol y morrón",m:"D2",c:"Fideos con salsa de tomate y albóndigas"},
+   {t:"match",d:"D7",a:"Batido + fruta, después risotto de pollo y verduras",m:"D8",c:"Merluza al horno + puré de calabaza"},
+   {t:"rest",d:"D6",a:"Asado + papa al horno + ensalada mixta",m:"D3",c:"Sopa + tortilla de zapallitos con ricota"} ]
+];
+
+const ROUTINES = {
+ L1:{name:"Fuerza base",kind:"Fuerza",ex:[
+   {id:"sentadilla",n:"Sentadilla trasera",s:4,r:"5",w:80,note:"RPE 8. La base de todo: aceleración, scrum y capacidad de absorber contacto."},
+   {id:"banca",n:"Press de banca",s:4,r:"5",w:60,note:"RPE 8. Escápulas retraídas, barra al esternón."},
+   {id:"pmrumano",n:"Peso muerto rumano",s:3,r:"8",w:70,note:"Isquiotibiales fuertes: menos desgarros en los sprints."},
+   {id:"remobarra",n:"Remo con barra",s:3,r:"8",w:50,note:"Torso a 45°, sin robar con la lumbar."},
+   {id:"zancadas",n:"Zancadas caminando",s:3,r:"10 por pierna",w:20,note:"Con mancuernas. Equilibrio sobre una pierna, como corrés en la cancha."},
+   {id:"nordico",n:"Curl nórdico",s:3,r:"5",w:0,note:"Bajada lenta y controlada. El mejor preventivo de isquiotibiales que existe."},
+   {id:"cuelloflex",n:"Cuello: flexión y extensión",s:3,r:"15 c/u",w:0,note:"Con banda o resistencia manual, sin sacudidas."},
+   {id:"rueda",n:"Rueda abdominal o plancha",s:3,r:"8 · 45 s",w:0,note:"Anti-extensión: sostiene el tronco en el contacto."}]},
+ L2:{name:"Fuerza unilateral",kind:"Fuerza",ex:[
+   {id:"sentfrontal",n:"Sentadilla frontal",s:4,r:"5",w:60,note:"Más exigente para el core y la posición erguida del scrum."},
+   {id:"militar",n:"Press militar con barra",s:4,r:"5",w:40,note:"Glúteos apretados, sin arquear la lumbar."},
+   {id:"hipthrust",n:"Hip thrust",s:4,r:"8",w:80,note:"Glúteo potente: es el motor de los primeros metros."},
+   {id:"pmhex",n:"Peso muerto con barra hexagonal",s:3,r:"5",w:90,note:"Si no hay barra hexagonal, convencional a RPE 7."},
+   {id:"bulgara",n:"Sentadilla búlgara",s:3,r:"8 por pierna",w:20,note:"Corrige asimetrías entre una pierna y la otra."},
+   {id:"dominadas",n:"Dominadas",s:3,r:"máximas",w:0,note:"Con lastre si hacés más de 10 limpias."},
+   {id:"cuellolat",n:"Cuello: lateral e isométrico",s:3,r:"20 s por lado",w:0,note:"Suma el trabajo lateral que en L1 no está."},
+   {id:"pallof",n:"Pallof press",s:3,r:"12 por lado",w:0,note:"Anti-rotación: resistir que te giren el torso en el tackle."}]},
+ M1:{name:"Hipertrofia de empuje",kind:"Hipertrofia",ex:[
+   {id:"inclinado",n:"Press inclinado con mancuernas",s:4,r:"8–10",w:24,note:"Rango completo, bajada controlada en 2 segundos."},
+   {id:"domlastre",n:"Dominadas lastradas o asistidas",s:4,r:"8",w:0,note:"Espalda ancha para el line-out y el ruck."},
+   {id:"militarman",n:"Press militar con mancuernas",s:3,r:"10",w:18,note:"Hombros fuertes protegen la articulación en las caídas."},
+   {id:"remomanc",n:"Remo con mancuerna a un brazo",s:3,r:"10–12 por lado",w:26,note:"Apoyado en banco, tirando con el codo pegado."},
+   {id:"fondos",n:"Fondos o press cerrado",s:3,r:"10",w:0,note:"Empuje de tríceps, clave para rechazar en el contacto."},
+   {id:"martillo",n:"Curl martillo",s:3,r:"12",w:12,note:"Bíceps y antebrazo: agarre firme en el tackle."},
+   {id:"facepull",n:"Face pull",s:3,r:"15",w:20,note:"Salud del hombro. No lo saltees, es barato y evita problemas."},
+   {id:"trapecio",n:"Encogimientos de trapecio",s:3,r:"12",w:30,note:"Trapecio y cuello absorben impactos juntos."},
+   {id:"cuelloflex",n:"Cuello: flexión y extensión",s:3,r:"15",w:0,note:""}]},
+ M2:{name:"Hipertrofia de tracción",kind:"Hipertrofia",ex:[
+   {id:"domsupina",n:"Dominadas supinas",s:4,r:"8",w:0,note:"Agarre supino, más bíceps."},
+   {id:"remoT",n:"Remo en T o Gironda",s:4,r:"10",w:40,note:"Pausa de 1 segundo con la barra en el abdomen."},
+   {id:"bancaman",n:"Press de banca con mancuernas",s:4,r:"10",w:26,note:"Más rango que con barra, más amable con el hombro."},
+   {id:"jalon",n:"Jalón al pecho",s:3,r:"12",w:50,note:""},
+   {id:"laterales",n:"Elevaciones laterales",s:3,r:"15",w:8,note:"Deltoides medio: hombros anchos y estables."},
+   {id:"curlz",n:"Curl con barra Z",s:3,r:"12",w:20,note:""},
+   {id:"tripolea",n:"Extensión de tríceps en polea",s:3,r:"12",w:25,note:""},
+   {id:"rotext",n:"Rotación externa con banda",s:3,r:"15 por lado",w:0,note:"Manguito rotador. Preventivo puro."},
+   {id:"cuellolat",n:"Cuello lateral + hollow hold",s:3,r:"15 · 30 s",w:0,note:""}]},
+ V1:{name:"Potencia",kind:"Potencia",ex:[
+   {id:"saltocajon",n:"Salto al cajón",s:5,r:"3",w:0,note:"Bajás caminando, no saltando. Calidad sobre cantidad."},
+   {id:"hangclean",n:"Cargada colgante",s:5,r:"3",w:50,note:"Peso moderado, técnica impecable. Si no la dominás, salto con barra vacía o high pull."},
+   {id:"sentveloz",n:"Sentadilla veloz (70 %)",s:3,r:"3",w:60,note:"Subida lo más rápida posible. No es una serie pesada, es una serie veloz."},
+   {id:"bancaexp",n:"Press de banca explosivo (60 %)",s:4,r:"3",w:40,note:"Barra acelerando en todo el recorrido."},
+   {id:"trineo",n:"Empuje de trineo o sprints 20 m",s:6,r:"20 m",w:40,note:"Descanso completo entre repeticiones. Simula el empuje del scrum."},
+   {id:"farmer",n:"Farmer walk 30 m",s:3,r:"30 m",w:32,note:"Pesado. Agarre, core y postura bajo carga."},
+   {id:"cuellosuave",n:"Cuello suave",s:2,r:"15",w:0,note:"Volumen bajo, es día previo al partido."}]},
+ V2:{name:"Potencia y contacto",kind:"Potencia",ex:[
+   {id:"medball",n:"Lanzamiento de balón medicinal",s:4,r:"5",w:6,note:"De pecho y rotacional. Transferencia directa al pase largo."},
+   {id:"pushpress",n:"Push press",s:5,r:"3",w:50,note:"Cadena completa: piernas, cadera y hombro en una sola acción."},
+   {id:"pmhexvel",n:"Peso muerto hexagonal veloz (70 %)",s:4,r:"3",w:80,note:"Velocidad, no carga máxima."},
+   {id:"pendlay",n:"Remo Pendlay explosivo",s:4,r:"5",w:50,note:"Cada repetición arranca desde el piso."},
+   {id:"cuesta",n:"Sprints en cuesta 20 m",s:6,r:"20 m",w:0,note:"Menos impacto que en llano y enseña a empujar el piso."},
+   {id:"scrum",n:"Empuje de trineo o máquina de scrum",s:4,r:"15 m",w:40,note:"Posición baja, cadera y hombros alineados."},
+   {id:"rotext",n:"Rotación externa + cuello suave",s:2,r:"15",w:0,note:"Cierre preventivo."}]},
+ C:{name:"Circuito comodín",kind:"Circuito",ex:[
+   {id:"goblet",n:"Goblet squat",s:4,r:"12",w:24,note:"4 vueltas al circuito, 90 s de descanso entre vueltas."},
+   {id:"remomanc",n:"Remo con mancuerna",s:4,r:"12 por brazo",w:26,note:""},
+   {id:"flexiones",n:"Flexiones de brazos",s:4,r:"15",w:0,note:""},
+   {id:"swing",n:"Swing con pesa rusa",s:4,r:"15",w:24,note:""},
+   {id:"zancadas",n:"Zancadas alternadas",s:4,r:"10 por pierna",w:16,note:""},
+   {id:"plancha",n:"Plancha",s:4,r:"40 s",w:0,note:""}]}
+};
+
+const DAYINFO = {
+  gym:{label:"Gimnasio", cls:"is-gym"},
+  match:{label:"Partido", cls:"is-match", what:"Mediodía en el club. Pancakes 3 h antes, batido apenas termina, almuerzo 60–90 min después."},
+  club:{label:"Club", cls:"is-club", what:"Entrenamiento del club. Sin trabajo pesado de gimnasio."},
+  rest:{label:"Descanso", cls:"", what:"Movilidad suave y preparación de comidas para la semana."}
+};
+
+function routineFor(week, dayIdx){
+  const t = WEEKS[week][dayIdx].t;
+  if(t !== "gym") return null;
+  const v = (week % 2 === 0) ? "1" : "2";
+  return ({0:"L",2:"M",4:"V"})[dayIdx] + v;
+}
+
+const RECIPES = [
+ {t:"Pancakes de avena (D7)",i:"90 g de avena · 2 huevos · chorrito de leche · 1 cdita de polvo de hornear",p:"Licuar todo hasta lograr una pasta espesa. Reposar 5 minutos. Sartén antiadherente a fuego <strong>mínimo</strong>, 2–3 minutos por lado, hasta que aparezcan burbujas. Salen 3 o 4."},
+ {t:"Smoothie base (D3)",i:"200 ml de yogur o leche · 2 cdas de leche en polvo · 1 fruta · 3 cdas de avena · 1 cda de miel · hielo",p:"Licuar 30 segundos. Acompañar con 1 rebanada de pan con 2 huevos. En verano congelá la fruta y salteá el hielo."},
+ {t:"Omelette de ricota y tomate (D6)",i:"2 huevos + 1 clara · 2 cdas de ricota · 1 tomate en rodajas",p:"Batir los huevos con sal. Sartén caliente con un hilo de aceite. Cuando esté casi cuajada, ricota y tomate en una mitad y plegar. Un minuto más."},
+ {t:"Pollo al horno con especias",i:"1 kg de pechuga o muslos · 2 cdas de aceite de oliva · pimentón, comino, ajo en polvo, orégano · jugo de 1 limón",p:"Mezclar el aceite con las especias y el limón, embadurnar y dejar 30 minutos o toda la noche. Horno a 200 °C, 35–40 minutos, dando vuelta a la mitad. Aguanta 4 días y resuelve almuerzos, cenas y sándwiches."},
+ {t:"Merluza al horno con limón",i:"250–280 g de filete · 1 limón · 1 diente de ajo · perejil · 1 cda de aceite de oliva",p:"Horno a 200 °C. Filete sobre papel manteca, encima ajo picado, perejil, sal, aceite y rodajas de limón. 15–18 minutos. Listo cuando se desmenuza con el tenedor."},
+ {t:"Milanesas al horno",i:"800 g de pechuga o nalga · 2 huevos · pan rallado integral · ajo, perejil, orégano",p:"Batir los huevos con ajo, perejil y sal. Pasar por huevo y pan rallado apretando bien. Horno a 200 °C sobre rejilla, 12 minutos de cada lado. Mejoran con un toque de aceite en spray."},
+ {t:"Guiso de lentejas",i:"400 g de lentejas · cebolla, morrón, 2 zanahorias, ajo · 400 g de tomate triturado · 1 calabaza chica · pimentón, comino, laurel",p:"Rehogar las verduras 8 minutos. Pimentón y comino, revolver 30 segundos. Tomate, lentejas, calabaza y agua dos dedos por encima. Hervor y fuego bajo 35–40 minutos. Se congela perfecto."},
+ {t:"Tarta de espinaca",i:"1 atado de espinaca · cebolla · 1 zucchini rallado · 3 huevos · 6 cdas de ricota · 20–30 g de port salut · 2 tapas de masa",p:"Rehogar cebolla y ajo, sumar espinaca y zucchini hasta que pierdan el agua — escurrir bien es lo que decide si queda firme o aguada. Batir huevos con ricota, mezclar con las verduras frías y el queso. Horno a 200 °C, 30–35 minutos. La ricota reemplaza a la crema sin que se note."},
+ {t:"Tortilla de papa y espinaca al horno",i:"400 g de papa en rodajas · cebolla · 1 atado de espinaca · 3 huevos · 2 cdas de ricota",p:"Hervir la papa 8 minutos, que quede firme. Rehogar cebolla y espinaca. Batir huevos con ricota, mezclar y volcar en molde aceitado. Horno a 190 °C, 25–30 minutos."},
+ {t:"Wok de fideos con pollo",i:"200 g de fideos · 250 g de pollo en tiras · morrón, zanahoria, zucchini, verdeo · 2 cdas de salsa de soja · jengibre y ajo",p:"Hervir los fideos. Sartén bien caliente: sellar el pollo 4 minutos y retirar. Verduras 4 minutos, que queden crocantes. Volver el pollo, sumar fideos, soja, ajo y jengibre. 2 minutos revolviendo."},
+ {t:"Polenta con salsa de carne",i:"200 g de polenta · 800 ml de agua o caldo · 250 g de carne picada · cebolla · 400 g de tomate triturado",p:"Salsa: rehogar cebolla, dorar la carne, sumar tomate, laurel y orégano, 20 minutos a fuego bajo. Polenta: agua hirviendo con sal, volcar en lluvia revolviendo, 5–8 minutos."},
+ {t:"Vegetales asados (base de la semana)",i:"Calabaza, boniato, morrón, cebolla, zucchini, zanahoria · aceite de oliva · pimentón y romero",p:"Cubos parejos, placa grande, horno a 200 °C, 35 minutos revolviendo a la mitad. Duran 4 días y resuelven los vegetales de casi cualquier cena."}
+];
+
+const BUY_MONTH = [["Avena","2 kg"],["Granola sin azúcar","1 kg"],["Cereales sin azúcar","500 g"],["Soja texturizada","500 g"],["Arroz","2 kg"],["Fideos integrales","1,5 kg"],["Polenta","500 g"],["Quinoa","500 g"],["Couscous y trigo burgol","500 g c/u"],["Lentejas","1 kg"],["Garbanzos","1 kg"],["Porotos y arvejas","500 g"],["Atún al natural","10 latas"],["Tomate triturado","8"],["Choclo en lata","4"],["Leche en polvo","800 g"],["Miel","500 g"],["Mermelada sin azúcar","2"],["Mantequilla de maní","500 g"],["Frutos secos","750 g"],["Aceite de oliva","1,5 L"],["Aceitunas","1 frasco"],["Aceto, vinagre, soja","1 c/u"],["Pan rallado integral","1 kg"],["Polvo de hornear","1"],["Levadura nutricional","200 g"],["Especias","reponer"],["Yerba","2 kg"],["Creatina","300 g"],["Proteína en polvo","1 kg"],["Magnesio","1 envase"]];
+const BUY_WEEK = [["Huevos","30"],["Pan integral","1,2 kg"],["Pan bruschetta","1 paquete"],["Yogur","1,5 L"],["Leche descremada","2 L"],["Ricota descremada","500 g"],["Port salut light","200 g"],["Queso untable","250 g"],["Pollo","1,2 kg"],["Carne vacuna","1,2 kg"],["Pescado","600 g"],["Cerdo","400 g"],["Jamón o lomito","150 g"],["Frutas","12–14"],["Tomate","1 kg"],["Papa","2 kg"],["Boniato","1,5 kg"],["Calabaza","1"],["Cebolla","1 kg"],["Zanahoria","750 g"],["Morrón","3"],["Zucchini","4"],["Brócoli","1"],["Espinaca o acelga","1 atado"],["Verdes de ensalada","surtido"],["Pepino","2"],["Palta","3"],["Limones","4"],["Ajo, perejil, verdeo","1 c/u"]];
+
+/* =========================================================
+   ESTADO
+   ========================================================= */
+const KEY = "plan-ramiro-v1";
+let mem = null;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return null;
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ mem = S; }
+}
+function todayKey(d){
+  d = d || new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function mondayOf(d){
+  const x = new Date(d); const w = (x.getDay()+6)%7;
+  x.setDate(x.getDate()-w); x.setHours(0,0,0,0); return x;
+}
+
+let S = load() || { start: todayKey(mondayOf(new Date())), log:{}, buy:{} };
+if(!S.log) S.log = {}; if(!S.buy) S.buy = {};
+
+function cycleWeek(dateKey){
+  const [y,m,d] = dateKey.split("-").map(Number);
+  const cur = mondayOf(new Date(y, m-1, d));
+  const [sy,sm,sd] = S.start.split("-").map(Number);
+  const st = mondayOf(new Date(sy, sm-1, sd));
+  const diff = Math.round((cur - st)/604800000);
+  return ((diff % 4) + 4) % 4;
+}
+function dayIndex(dateKey){
+  const [y,m,d] = dateKey.split("-").map(Number);
+  return (new Date(y, m-1, d).getDay()+6)%7;
+}
+function entry(k){
+  if(!S.log[k]) S.log[k] = { meals:{}, swap:{}, water:0, supp:{}, sets:{}, weights:{} };
+  const e = S.log[k];
+  e.meals=e.meals||{}; e.swap=e.swap||{}; e.supp=e.supp||{}; e.sets=e.sets||{}; e.weights=e.weights||{};
+  return e;
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let VIEW = "hoy";
+let TODAY = todayKey();
+
+function header(){
+  const w = cycleWeek(TODAY), di = dayIndex(TODAY), day = WEEKS[w][di];
+  const info = DAYINFO[day.t];
+  const rid = routineFor(w, di);
+  const dt = new Date(TODAY+"T12:00:00");
+  document.getElementById("topDate").textContent =
+    DAYNAMES[di] + " " + dt.getDate() + " · Semana " + (w+1) + " de 4";
+  document.getElementById("topTitle").textContent =
+    VIEW==="hoy"?"Hoy":VIEW==="entreno"?"Entrenamiento":VIEW==="registro"?"Registro":"Plan";
+  const b = document.getElementById("band");
+  b.className = "band " + (info.cls||"");
+  document.getElementById("bandCode").textContent = rid ? rid : info.label;
+  document.getElementById("bandWhat").textContent =
+    rid ? ROUTINES[rid].name : (info.what||"");
+}
+
+function viewHoy(){
+  const w = cycleWeek(TODAY), di = dayIndex(TODAY), day = WEEKS[w][di];
+  const e = entry(TODAY), rid = routineFor(w, di);
+  const rows = [
+    ["Desayuno","d",MEALS[day.d],day.d],
+    ["Almuerzo","a",day.a,null],
+    ["Merienda","m",MEALS[day.m],day.m],
+    ["Cena","c",day.c,null]
+  ];
+  let h = '<h2 class="sec">Comidas</h2><div class="card">';
+  rows.forEach(([label,k,text,code])=>{
+    const on = !!e.meals[k];
+    const note = (e.swap[k]||"").trim();
+    h += '<div class="meal'+(on?" done":"")+'">'
+      + '<button class="tick'+(on?" on":"")+'" data-meal="'+k+'" aria-label="Marcar '+label+' como hecho">✓</button>'
+      + '<button class="meal-b" data-exp="'+k+'" aria-expanded="false">'
+      + '<span class="meal-k">'+label+(note?' <span class="dot" aria-label="con nota"></span>':'')+'</span>'
+      + '<span class="meal-t">'+(code?'<span class="mealcode">'+code+'</span> ':'')+esc(code?SHORT[code]:text)+'</span>'
+      + '</button><span class="chev">+</span></div>'
+      + '<div class="expand" id="exp-'+k+'" hidden>'
+      + (code?esc(text):'200 g de hidratos + 200 g de proteína + 150 g de vegetales + 1 cda de aceite.')
+      + '<input class="swap" data-swap="'+k+'" placeholder="¿Cambiaste algo? Anotalo" value="'+esc(e.swap[k]||"")+'"></div>';
+  });
+  h += '</div>';
+
+  if(rid){
+    const r = ROUTINES[rid];
+    const done = r.ex.reduce((a,x)=>a+((e.sets[x.id]||0)>0?1:0),0);
+    h += '<h2 class="sec">Entrenamiento</h2><div class="card card-pad">'
+      + '<div class="row"><div><div class="lbl">'+rid+' · '+esc(r.name)+'</div>'
+      + '<div class="sublbl">'+done+' de '+r.ex.length+' ejercicios empezados</div></div>'
+      + '<button class="mini" data-go="entreno">Abrir</button></div></div>';
+  } else if(day.t==="match"){
+    h += '<h2 class="sec">Día de partido</h2><div class="card card-pad">'
+      + '<div class="sublbl" style="color:var(--chalk);font-size:13.5px;line-height:1.5">'
+      + 'Pancakes 3 h antes · 500 ml de agua 1 h antes · batido de proteína apenas termina · almuerzo completo 60–90 min después, con la creatina. '
+      + 'Sumá 500 ml de agua por cada hora jugada.</div></div>';
+  }
+
+  const glasses = 12;
+  let pips = '';
+  for(let i=1;i<=glasses;i++) pips += '<button class="pip'+(e.water>=i?" on":"")+'" data-water="'+i+'" aria-label="'+(i*250)+' ml"></button>';
+  h += '<h2 class="sec">Agua y suplementos</h2><div class="card card-pad">'
+    + '<div class="row"><div class="lbl">Agua</div><div class="big">'+(e.water*0.25).toFixed(2).replace(/\.?0+$/,"").replace(".",",")+' <span style="font-family:var(--mono);font-size:11px;color:var(--dim)">de 3 L</span></div></div>'
+    + '<div class="pips">'+pips+'</div>'
+    + '<div class="supps">'
+    + '<button class="supp'+(e.supp.crea?" on":"")+'" data-supp="crea">Creatina<small>5 g</small></button>'
+    + '<button class="supp'+(e.supp.prot?" on":"")+'" data-supp="prot">Proteína<small>post</small></button>'
+    + '<button class="supp'+(e.supp.mag?" on":"")+'" data-supp="mag">Magnesio<small>cena</small></button>'
+    + '</div></div>';
+
+  document.getElementById("v-hoy").innerHTML = h;
+}
+
+function viewEntreno(){
+  const w = cycleWeek(TODAY), di = dayIndex(TODAY), rid = routineFor(w, di);
+  const el = document.getElementById("v-entreno");
+  if(!rid){
+    el.innerHTML = '<div class="empty">Hoy no hay gimnasio.<br>Si igual querés entrenar, abrí la rutina comodín desde <strong>Plan</strong>.</div>'
+      + '<div style="text-align:center"><button class="mini" data-go="plan">Ver rutinas</button></div>';
+    return;
+  }
+  const r = ROUTINES[rid], e = entry(TODAY);
+  const isDeload = w === 3;
+  let h = '';
+  if(isDeload) h += '<div class="card card-pad" style="border-left:3px solid var(--gym)"><div class="sublbl" style="color:var(--chalk)">Semana de descarga: mismos ejercicios con 40 % menos de series. Bajá el volumen, no el peso.</div></div>';
+  h += '<div class="card">';
+  r.ex.forEach(x=>{
+    const done = e.sets[x.id]||0;
+    const kg = (e.weights[x.id] !== undefined) ? e.weights[x.id] : lastWeight(x.id, x.w);
+    let caps = '';
+    for(let i=1;i<=x.s;i++) caps += '<button class="cap'+(done>=i?" on":"")+'" data-set="'+x.id+'" data-i="'+i+'">'+i+'</button>';
+    const lw = lastSession(x.id);
+    const bw = (x.w === 0) ? '1' : '';
+    h += '<div class="ex"><div class="ex-h"><div class="ex-n">'+esc(x.n)+'</div><div class="ex-p">'+x.s+' × '+esc(x.r)+'</div></div>'
+      + '<div class="ex-r"><div class="step">'
+      + '<button data-kg="'+x.id+'" data-bw="'+bw+'" data-delta="-2.5" aria-label="Bajar peso">−</button>'
+      + '<span class="val" id="kg-'+x.id+'">'+(bw&&!kg?"—":fmt(kg))+'</span>'
+      + '<span class="unit" id="un-'+x.id+'">'+(bw&&!kg?"corporal":"kg")+'</span>'
+      + '<button data-kg="'+x.id+'" data-bw="'+bw+'" data-delta="2.5" aria-label="Subir peso">+</button></div>'
+      + '<div class="caps">'+caps+'</div></div>';
+    if(lw) h += '<div class="last">Última vez · '+(lw.kg?fmt(lw.kg)+' kg':'corporal')+' × '+lw.sets+(lw.sets===1?' serie':' series')+' · '+lw.date+'</div>';
+    if(x.note) h += '<div class="notes">'+esc(x.note)+'</div>';
+    h += '</div>';
+  });
+  h += '</div>';
+  el.innerHTML = h;
+}
+
+function fmt(n){ return (Math.round(n*10)/10).toString().replace(".",","); }
+
+function lastSession(id){
+  const keys = Object.keys(S.log).filter(k=>k<TODAY && S.log[k].sets && S.log[k].sets[id]>0).sort();
+  if(!keys.length) return null;
+  const k = keys[keys.length-1], l = S.log[k];
+  const d = new Date(k+"T12:00:00");
+  return { kg: l.weights[id]||0, sets: l.sets[id], date: d.getDate()+"/"+(d.getMonth()+1) };
+}
+function lastWeight(id, dflt){
+  const s = lastSession(id);
+  return s && s.kg ? s.kg : dflt;
+}
+
+function viewRegistro(){
+  const ids = {};
+  Object.keys(S.log).sort().forEach(k=>{
+    const l = S.log[k];
+    Object.keys(l.sets||{}).forEach(id=>{
+      if(l.sets[id]>0){ (ids[id]=ids[id]||[]).push({k, kg:l.weights[id]||0, s:l.sets[id]}); }
+    });
+  });
+  const names = {};
+  Object.values(ROUTINES).forEach(r=>r.ex.forEach(x=>names[x.id]=x.n));
+
+  let h = '';
+  const active = l => Object.values(l.meals||{}).some(Boolean)
+    || Object.values(l.sets||{}).some(v=>v>0)
+    || (l.water||0) > 0
+    || Object.values(l.supp||{}).some(Boolean);
+  const days = Object.values(S.log).filter(active).length;
+  const mealsDone = Object.values(S.log).reduce((a,l)=>a+Object.values(l.meals||{}).filter(Boolean).length,0);
+  const sessions = Object.values(S.log).filter(l=>Object.values(l.sets||{}).some(v=>v>0)).length;
+  h += '<div class="card card-pad"><div class="row"><div class="lbl">Sesiones de gimnasio</div><div class="big">'+sessions+'</div></div>'
+     + '<div class="row"><div class="lbl">Comidas cumplidas</div><div class="big">'+mealsDone+'</div></div>'
+     + '<div class="row"><div class="lbl">Días registrados</div><div class="big">'+days+'</div></div></div>';
+
+  const keys = Object.keys(ids);
+  h += '<h2 class="sec">Progresión</h2>';
+  if(!keys.length){
+    h += '<div class="empty">Todavía no registraste ninguna serie.<br>Marcá series en <strong>Entreno</strong> y acá vas a ver cómo sube el peso.</div>';
+  } else {
+    h += '<div class="card">';
+    keys.forEach(id=>{
+      const useKg = ids[id].some(x=>x.kg>0);
+      const val = x => useKg ? x.kg : x.s;
+      const hist = ids[id].slice(-8);
+      const max = Math.max(...hist.map(val), 1);
+      const best = Math.max(...ids[id].map(val));
+      let bars='', xs='';
+      hist.forEach(x=>{
+        const pct = Math.max(6, Math.round(val(x)/max*100));
+        bars += '<div class="bar'+(val(x)>=best?" best":"")+'" style="height:'+pct+'%"></div>';
+        const d = new Date(x.k+"T12:00:00");
+        xs += '<span>'+d.getDate()+"/"+(d.getMonth()+1)+'</span>';
+      });
+      h += '<div class="hist"><div class="hist-n">'+esc(names[id]||id)+'</div>'
+        + '<div class="spark">'+bars+'</div><div class="spark-x">'+xs+'</div>'
+        + '<div class="kv"><span>Mejor · '+(useKg?fmt(best)+' kg':best+(best===1?' serie':' series'))+'</span>'
+        + '<span>'+ids[id].length+' '+(ids[id].length===1?'sesión':'sesiones')+'</span></div></div>';
+    });
+    h += '</div>';
+  }
+
+  const notes = Object.keys(S.log).sort().reverse()
+    .map(k=>({k, sw:Object.entries(S.log[k].swap||{}).filter(([_,v])=>v && v.trim())}))
+    .filter(x=>x.sw.length).slice(0,10);
+  h += '<h2 class="sec">Cambios de comida</h2>';
+  if(!notes.length){
+    h += '<div class="empty">Cuando cambies algo del plan, anotalo en la comida del día y queda registrado acá.</div>';
+  } else {
+    h += '<div class="card">';
+    notes.forEach(n=>{
+      const d = new Date(n.k+"T12:00:00");
+      h += '<div class="hist"><div class="hist-n">'+d.getDate()+"/"+(d.getMonth()+1)+'</div>';
+      const L={d:"Desayuno",a:"Almuerzo",m:"Merienda",c:"Cena"};
+      n.sw.forEach(([k,v])=>{ h += '<div class="kv"><span>'+L[k]+'</span><span style="color:var(--chalk);text-align:right">'+esc(v)+'</span></div>'; });
+      h += '</div>';
+    });
+    h += '</div>';
+  }
+
+  h += '<h2 class="sec">Tus datos</h2><div class="card card-pad">'
+    + '<div class="sublbl">Todo se guarda en este iPhone, no viaja a ningún servidor. Si borrás el historial de Safari o pasás mucho tiempo sin abrir la app, iOS puede vaciarlo: bajá una copia cada tanto.</div>'
+    + '<div class="tools"><button class="mini" id="btnExport">Bajar copia</button>'
+    + '<label class="mini" for="fileImport">Restaurar copia</label>'
+    + '<input type="file" id="fileImport" accept="application/json" style="display:none">'
+    + '<button class="mini" id="btnStart">Reiniciar ciclo</button></div></div>';
+
+  document.getElementById("v-registro").innerHTML = h;
+}
+
+function viewPlan(){
+  let h = '<h2 class="sec">Rutinas</h2><div class="card">';
+  Object.entries(ROUTINES).forEach(([id,r])=>{
+    h += '<button class="acc" aria-expanded="false" data-acc="rt-'+id+'">'
+      + '<span class="acc-t">'+id+' · '+esc(r.name)+'</span>'
+      + '<span class="ex-p">'+r.kind+'</span><span class="acc-i">+</span></button>'
+      + '<div class="acc-body" id="rt-'+id+'" hidden><table>'
+      + r.ex.map(x=>'<tr><td>'+esc(x.n)+'</td><td>'+x.s+' × '+esc(x.r)+'</td></tr>').join('')
+      + '</table></div>';
+  });
+  h += '</div><div class="card card-pad"><div class="sublbl">Semanas 1 y 3: rutinas L1, M1 y V1. Semanas 2 y 4: L2, M2 y V2. La semana 4 es de descarga. El cuello va en todas las sesiones y no se saltea.</div></div>';
+
+  h += '<h2 class="sec">Desayunos y meriendas</h2><div class="card">';
+  Object.entries(MEALS).forEach(([k,v])=>{
+    h += '<button class="acc" aria-expanded="false" data-acc="ml-'+k+'"><span class="acc-t">'+k+' · '+esc(SHORT[k])+'</span><span class="acc-i">+</span></button>'
+      + '<div class="acc-body" id="ml-'+k+'" hidden>'+esc(v)+'</div>';
+  });
+  h += '</div>';
+
+  h += '<h2 class="sec">Almuerzo y cena · el molde</h2><div class="card card-pad"><div class="acc-body" style="padding:0">'
+    + '<strong>Hidratos</strong> 200 g cocidos de arroz, legumbres, quinoa, couscous, burgol o choclo, o 400 g de papa o boniato, o 200 g en seco de fideos o polenta.<br><br>'
+    + '<strong>Proteínas</strong> 200 g cocidos de carne, pollo, cerdo o pescado, o 1 lata de atún + 2 huevos, o 3 huevos + 6 cdas de ricota.<br><br>'
+    + '<strong>Vegetales</strong> 150 g crudos o cocidos.<br><br>'
+    + '<strong>Condimento</strong> 1 cda de aceite, o ¼ de palta, u 8 aceitunas, más aceto, vinagre, limón o soja.</div></div>';
+
+  h += '<h2 class="sec">Recetas</h2><div class="card">';
+  RECIPES.forEach((r,i)=>{
+    h += '<button class="acc" aria-expanded="false" data-acc="rc-'+i+'"><span class="acc-t">'+esc(r.t)+'</span><span class="acc-i">+</span></button>'
+      + '<div class="acc-body" id="rc-'+i+'" hidden><em style="color:var(--rest)">'+esc(r.i)+'</em><br><br>'+r.p+'</div>';
+  });
+  h += '</div>';
+
+  const list = (name, arr) => {
+    let s = '<div class="card">';
+    arr.forEach(([n,q],i)=>{
+      const id = name+"-"+i, on = !!S.buy[id];
+      s += '<div class="buy'+(on?" on":"")+'"><button class="tick'+(on?" on":"")+'" data-buy="'+id+'">✓</button>'
+        + '<span class="n">'+esc(n)+'</span><span class="q">'+esc(q)+'</span></div>';
+    });
+    return s+'</div><div style="margin:-2px 0 6px"><button class="mini" data-clearbuy="'+name+'">Destildar todo</button></div>';
+  };
+  h += '<h2 class="sec">Compra semanal</h2>'+list("w", BUY_WEEK);
+  h += '<h2 class="sec">Compra mensual</h2>'+list("m", BUY_MONTH);
+
+  h += '<h2 class="sec">El domingo</h2><div class="card card-pad"><div class="acc-body" style="padding:0">'
+    + 'Pollo al horno y una placa de vegetales asados, todo junto · una olla de lentejas o porotos en cuatro porciones · 600 g de arroz o quinoa en tuppers de 200 g · una tanda de milanesas, mitad congeladas crudas · 6 huevos duros · verduras lavadas y cortadas.<br><br>'
+    + 'Con eso cualquier comida se arma en 10 minutos: un hidrato, una proteína, unos vegetales, aceite de oliva y limón.</div></div>';
+
+  document.getElementById("v-plan").innerHTML = h;
+}
+
+function render(){
+  header();
+  ["hoy","entreno","registro","plan"].forEach(v=>{
+    document.getElementById("v-"+v).classList.toggle("hide", v!==VIEW);
+  });
+  if(VIEW==="hoy") viewHoy();
+  if(VIEW==="entreno") viewEntreno();
+  if(VIEW==="registro") viewRegistro();
+  if(VIEW==="plan") viewPlan();
+}
+
+function go(v){
+  VIEW = v;
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===v));
+  window.scrollTo(0,0);
+  render();
+}
+
+/* =========================================================
+   EVENTOS
+   ========================================================= */
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.v)));
+
+document.addEventListener("click", ev=>{
+  const t = ev.target.closest("button, label");
+  if(!t) return;
+  const e = entry(TODAY);
+
+  if(t.dataset.go){ go(t.dataset.go); return; }
+
+  if(t.dataset.meal){ e.meals[t.dataset.meal] = !e.meals[t.dataset.meal]; save(); viewHoy(); return; }
+
+  if(t.dataset.exp){
+    const box = document.getElementById("exp-"+t.dataset.exp);
+    const open = t.getAttribute("aria-expanded")==="true";
+    t.setAttribute("aria-expanded", String(!open));
+    box.hidden = open;
+    return;
+  }
+
+  if(t.dataset.water){
+    const n = +t.dataset.water;
+    e.water = (e.water === n) ? n-1 : n;
+    save(); viewHoy(); return;
+  }
+
+  if(t.dataset.supp){ e.supp[t.dataset.supp] = !e.supp[t.dataset.supp]; save(); viewHoy(); return; }
+
+  if(t.dataset.set){
+    const id = t.dataset.set, i = +t.dataset.i;
+    e.sets[id] = (e.sets[id] === i) ? i-1 : i;
+    if(e.weights[id] === undefined){
+      const span = document.getElementById("kg-"+id);
+      if(span) e.weights[id] = parseFloat(span.textContent.replace(",","."))||0;
+    }
+    save(); viewEntreno(); return;
+  }
+
+  if(t.dataset.kg){
+    const id = t.dataset.kg, span = document.getElementById("kg-"+id), un = document.getElementById("un-"+id);
+    const bw = t.dataset.bw === "1";
+    let v = parseFloat(span.textContent.replace(",","."))||0;
+    v = Math.max(0, v + parseFloat(t.dataset.delta));
+    e.weights[id] = v;
+    span.textContent = (bw && !v) ? "—" : fmt(v);
+    if(un) un.textContent = (bw && !v) ? "corporal" : "kg";
+    save(); return;
+  }
+
+  if(t.dataset.acc){
+    const box = document.getElementById(t.dataset.acc);
+    const open = t.getAttribute("aria-expanded")==="true";
+    t.setAttribute("aria-expanded", String(!open));
+    box.hidden = open; return;
+  }
+
+  if(t.dataset.buy){ S.buy[t.dataset.buy] = !S.buy[t.dataset.buy]; save(); viewPlan(); return; }
+
+  if(t.dataset.clearbuy){
+    const p = t.dataset.clearbuy+"-";
+    Object.keys(S.buy).forEach(k=>{ if(k.indexOf(p)===0) delete S.buy[k]; });
+    save(); viewPlan(); return;
+  }
+
+  if(t.id==="btnExport"){
+    const blob = new Blob([JSON.stringify(S,null,1)],{type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "plan-ramiro-"+TODAY+".json";
+    a.click(); return;
+  }
+
+  if(t.id==="btnStart"){
+    const nd = prompt("El ciclo de 4 semanas arranca el lunes:", S.start);
+    if(nd && /^\d{4}-\d{2}-\d{2}$/.test(nd)){ S.start = todayKey(mondayOf(new Date(nd+"T12:00:00"))); save(); render(); }
+    return;
+  }
+});
+
+document.addEventListener("input", ev=>{
+  if(ev.target.dataset && ev.target.dataset.swap){
+    entry(TODAY).swap[ev.target.dataset.swap] = ev.target.value;
+    save();
+  }
+});
+
+document.addEventListener("change", ev=>{
+  if(ev.target.id === "fileImport" && ev.target.files[0]){
+    const fr = new FileReader();
+    fr.onload = () => {
+      try{
+        const d = JSON.parse(fr.result);
+        if(d && d.log){ S = d; S.buy = S.buy||{}; save(); render(); }
+      }catch(err){ alert("Ese archivo no es una copia válida."); }
+    };
+    fr.readAsText(ev.target.files[0]);
+  }
+});
+
+/* la fecha puede cambiar mientras la app queda abierta */
+setInterval(()=>{
+  const t = todayKey();
+  if(t !== TODAY){ TODAY = t; render(); }
+}, 60000);
+document.addEventListener("visibilitychange", ()=>{
+  if(!document.hidden){
+    const t = todayKey();
+    if(t !== TODAY){ TODAY = t; }
+    render();
+  }
+});
+
+render();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
