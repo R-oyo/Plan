@@ -3,6 +3,27 @@
 App web para seguir el plan de comidas y el entrenamiento de rugby. Todo el registro
 se guarda en el propio iPhone, no viaja a ningún servidor.
 
+## Cómo se entrena con ella
+
+Cada serie se anota por separado, con su **peso**, sus **repeticiones** y, si querés,
+el **RIR** (cuántas repeticiones te quedaron en el tanque). Podés cambiar el peso
+entre serie y serie: lo que queda guardado es lo que hiciste de verdad, no lo que
+estaba planeado.
+
+Con eso la app estima tu máximo con la fórmula de Epley y de ahí saca el peso
+objetivo de cada ejercicio, ajustado al RIR que corresponde a la semana del ciclo
+(3 en la semana 1, 2 en la 2, 1 en la 3, y 3 otra vez en la descarga). No hace falta
+que vayas a buscar un máximo real: alcanza con entrenar y anotar.
+
+El objetivo del día se calcula con el historial **hasta ayer**, así no se mueve
+mientras estás en el medio de la sesión.
+
+Al registrar una serie arranca solo el temporizador de descanso: 3 minutos en los
+compuestos de fuerza, 2 en potencia, 90 segundos en hipertrofia y 1 minuto en los
+preventivos. Mientras estás en la pantalla de entrenamiento la pantalla no se apaga,
+para no tener que desbloquear el teléfono entre series. Las dos cosas se apagan desde
+**Registro → Ajustes**.
+
 ## Publicarla en GitHub Pages
 
 1. Entrá a [github.com](https://github.com) y creá una cuenta si no tenés.
@@ -33,9 +54,24 @@ La app calcula sola en qué semana del ciclo estás, contando desde un lunes de 
 Si querés moverlo, entrá a **Registro → Reiniciar ciclo** y poné la fecha del lunes que
 corresponda.
 
+Cualquier día podés hacer otra rutina: **Plan → la rutina que quieras → Hacer esta hoy**.
+Sirve para los días que no son de gimnasio o cuando querés cambiar el orden de la semana.
+
 ## Los datos
 
 Se guardan en el almacenamiento local de Safari. Si borrás el historial o pasás varias
 semanas sin abrir la app, iOS los puede limpiar. En **Registro → Bajar copia** obtenés un
 archivo `.json` que después restaurás desde el mismo lugar. Vale la pena hacerlo una vez
 por mes, cuando cerrás el ciclo.
+
+Las versiones viejas de la app guardaban una sola carga por ejercicio. Esos registros se
+convierten solos al formato nuevo: las series quedan con su peso, y sin repeticiones,
+porque en ese momento no se anotaban. Por eso no generan un máximo estimado.
+
+## De dónde salen algunas ideas
+
+El modelo de registro por serie, el máximo estimado con tope de 12 repeticiones, el
+temporizador contra reloj de pared y el bloqueo de pantalla están inspirados en
+[openGym](https://github.com/rcnsh/opengym), un entrenador autoalojado de código abierto.
+El código acá es propio: openGym es AGPL-3.0 y copiarlo obligaría a licenciar este
+repositorio igual.
