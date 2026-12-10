@@ -1,4 +1,4 @@
-const CACHE = "plan-ramiro-v2";
+const CACHE = "plan-ramiro-v3";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon.png"];
 
 self.addEventListener("install", e => {
