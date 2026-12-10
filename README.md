@@ -24,6 +24,21 @@ preventivos. Mientras estás en la pantalla de entrenamiento la pantalla no se a
 para no tener que desbloquear el teléfono entre series. Las dos cosas se apagan desde
 **Registro → Ajustes**.
 
+## Revisión de micronutrientes (diciembre 2026)
+
+El plan de comidas se revisó nutriente por nutriente. Trece de quince vitaminas y
+minerales ya estaban cubiertos. Para cerrar los dos que faltaban cambiaron ocho comidas:
+dos por semana pasaron de pescado blanco (merluza, atún al natural) a pescado azul
+(caballa, sardinas, trucha o salmón). Eso resuelve el omega-3 y el calcio, y sube la
+vitamina D de 39 % a 67 % de lo recomendado.
+
+La vitamina D no se cierra del todo con comida a esta latitud. Lo que corresponde es un
+análisis de 25-hidroxivitamina D, de preferencia al final del invierno, y que la
+nutricionista decida si hace falta suplementar.
+
+Se sumaron además 1 cucharada diaria de semillas (girasol y sésamo) y una nota en la
+lista de compras: la sal tiene que ser fina yodada, no rosada ni marina.
+
 ## Publicarla en GitHub Pages
 
 1. Entrá a [github.com](https://github.com) y creá una cuenta si no tenés.
